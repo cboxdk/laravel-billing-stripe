@@ -186,7 +186,7 @@ readonly class StripePaymentGateway implements PaymentGateway
     }
 
     /**
-     * @param  array{id: string, brand: string, last4: string, expMonth: ?int, expYear: ?int, isDefault: bool}  $method
+     * @param  array{id: string, brand: string, last4: string, expMonth: ?int, expYear: ?int, isDefault: bool, country: ?string}  $method
      */
     private function toPaymentMethod(array $method): PaymentMethod
     {
@@ -197,6 +197,7 @@ readonly class StripePaymentGateway implements PaymentGateway
             expMonth: $method['expMonth'],
             expYear: $method['expYear'],
             isDefault: $method['isDefault'],
+            country: $method['country'],
         );
     }
 

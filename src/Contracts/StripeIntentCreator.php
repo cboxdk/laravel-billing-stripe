@@ -77,7 +77,7 @@ interface StripeIntentCreator
      * The payment methods saved for `$account` that an off-session charge can pull (cards and SEPA, ACH and Bacs debits), with the account's default (the
      * customer's `invoice_settings.default_payment_method`) flagged.
      *
-     * @return list<array{id: string, brand: string, last4: string, expMonth: ?int, expYear: ?int, isDefault: bool}>
+     * @return list<array{id: string, brand: string, last4: string, expMonth: ?int, expYear: ?int, isDefault: bool, country: ?string}>
      *
      * @throws StripeChargeFailed
      */
@@ -87,7 +87,7 @@ interface StripeIntentCreator
      * Attach `$paymentMethodId` to `$account` and return its normalised display fields.
      * Attaching does not change the default.
      *
-     * @return array{id: string, brand: string, last4: string, expMonth: ?int, expYear: ?int, isDefault: bool}
+     * @return array{id: string, brand: string, last4: string, expMonth: ?int, expYear: ?int, isDefault: bool, country: ?string}
      *
      * @throws StripeChargeFailed
      */

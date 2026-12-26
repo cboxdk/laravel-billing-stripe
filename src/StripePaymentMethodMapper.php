@@ -12,6 +12,9 @@ namespace Cbox\Billing\Stripe;
  * brand is the payment method type itself (`sepa_debit`, `us_bank_account`, `bacs_debit`), which
  * no card network shares. Its last four are the account's, and it has no expiry. Any other type
  * is not one an off-session renewal can charge, and is left out of the list.
+ *
+ * The country is the card's issuing country or the country of the bank a debit is drawn on, as
+ * Stripe reports it. ACH and Bacs debits exist only in the US and the UK, so theirs is fixed.
  */
 final class StripePaymentMethodMapper
 {
@@ -26,7 +29,7 @@ final class StripePaymentMethodMapper
 
     /**
      * @param  array<array-key, mixed>  $data
-     * @return array{id: string, brand: string, last4: string, expMonth: ?int, expYear: ?int, isDefault: bool}
+     * @return array{id: string, brand: string, last4: string, expMonth: ?int, expYear: ?int, isDefault: bool, country: ?string}
      */
     public static function map(array $data, bool $isDefault): array
     {
@@ -43,6 +46,7 @@ final class StripePaymentMethodMapper
                 'expMonth' => self::intOrNull($card, 'exp_month'),
                 'expYear' => self::intOrNull($card, 'exp_year'),
                 'isDefault' => $isDefault,
+                'country' => self::country(self::str($card, 'country')),
             ];
         }
 
@@ -53,7 +57,20 @@ final class StripePaymentMethodMapper
             'expMonth' => null,
             'expYear' => null,
             'isDefault' => $isDefault,
+            'country' => match ($type) {
+                'us_bank_account' => 'US',
+                'bacs_debit' => 'GB',
+                default => self::country(self::str(self::arr($data, $type), 'country')),
+            },
         ];
+    }
+
+    /** An ISO 3166-1 alpha-2 code, upper-cased, or null for anything else. */
+    private static function country(string $value): ?string
+    {
+        $value = strtoupper(trim($value));
+
+        return preg_match('/^[A-Z]{2}$/', $value) === 1 ? $value : null;
     }
 
     /** @param  array<array-key, mixed>  $data */

@@ -42,7 +42,7 @@ class FakeStripeIntentCreator implements StripeIntentCreator
     /** @var list<string> the vaulted instrument refs the gateway asked to charge off-session, in order */
     public array $chargedPaymentMethods = [];
 
-    /** @var array<string, list<array{id: string, brand: string, last4: string, expMonth: ?int, expYear: ?int, isDefault: bool}>> */
+    /** @var array<string, list<array{id: string, brand: string, last4: string, expMonth: ?int, expYear: ?int, isDefault: bool, country: ?string}>> */
     private array $methods = [];
 
     /** @var array<string, string> the customer ref minted per account, so a second call re-resolves the same id */
@@ -135,6 +135,7 @@ class FakeStripeIntentCreator implements StripeIntentCreator
             'expMonth' => 12,
             'expYear' => 2030,
             'isDefault' => $isDefault,
+            'country' => 'DK',
         ];
 
         $this->methods[$account][] = $method;
